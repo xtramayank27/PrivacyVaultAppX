@@ -40,7 +40,8 @@ data class NoteEntity(
     val createdAt: Long,
     val updatedAt: Long,
     val deletedAt: Long = 0L,
-    @ColumnInfo(defaultValue = "0") val pinned: Boolean = false
+    @ColumnInfo(defaultValue = "0") val pinned: Boolean = false,
+    @ColumnInfo(defaultValue = "''") val labelEnc: String = ""
 )
 
 @Entity(tableName = "contacts")
@@ -140,8 +141,8 @@ interface NoteDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(e: NoteEntity): Long
 
-    @Query("UPDATE notes SET titleEnc = :t, bodyEnc = :b, color = :c, pinned = :p, updatedAt = :u WHERE id = :id")
-    suspend fun update(id: Long, t: String, b: String, c: Int, p: Boolean, u: Long)
+    @Query("UPDATE notes SET titleEnc = :t, bodyEnc = :b, color = :c, pinned = :p, labelEnc = :l, updatedAt = :u WHERE id = :id")
+    suspend fun update(id: Long, t: String, b: String, c: Int, p: Boolean, l: String, u: Long)
 
     @Query("UPDATE notes SET deletedAt = :t WHERE id = :id")
     suspend fun setDeleted(id: Long, t: Long)
@@ -241,9 +242,15 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
     }
 }
 
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE notes ADD COLUMN labelEnc TEXT NOT NULL DEFAULT ''")
+    }
+}
+
 @Database(
     entities = [VaultFileEntity::class, NoteEntity::class, ContactEntity::class, LinkEntity::class, IntruderEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class VaultDatabase : RoomDatabase() {

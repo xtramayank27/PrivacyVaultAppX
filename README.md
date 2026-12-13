@@ -84,3 +84,9 @@ Kotlin · Jetpack Compose (Material 3, Material You) · MVVM + clean layers · R
 3. Photos / videos / files import karo, original delete karne ka option aayega.
 4. **Settings → Backup & restore** se Google Drive par encrypted backup rakho.
 5. Naya version aaye to **Settings → App updates** se check karo. Purana app delete karne ki zarurat nahi.
+
+
+## What's new in 1.5
+- Redesigned app icons
+- Notes: auto-save, labels and filters, pinned section, checklist progress, share and copy
+- In-app updates that keep your data

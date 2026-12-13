@@ -68,6 +68,7 @@ class BackupManager(
                         put("createdAt", it.createdAt)
                         put("updatedAt", it.updatedAt)
                         put("pinned", it.pinned)
+                        put("label", if (it.labelEnc.isEmpty()) "" else crypto.decryptText(it.labelEnc))
                     })
                 }
             })
@@ -189,7 +190,8 @@ class BackupManager(
                     NoteEntity(
                         space = 0, titleEnc = crypto.encryptText(n.optString("title")), bodyEnc = crypto.encryptText(n.optString("body")),
                         color = n.optInt("color"), createdAt = n.optLong("createdAt"), updatedAt = n.optLong("updatedAt"),
-                        pinned = n.optBoolean("pinned")
+                        pinned = n.optBoolean("pinned"),
+                        labelEnc = n.optString("label").let { l -> if (l.isBlank()) "" else crypto.encryptText(l) }
                     )
                 )
                 notesAdded++

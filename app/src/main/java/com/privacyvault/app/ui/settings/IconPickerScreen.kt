@@ -43,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -62,11 +63,13 @@ import com.privacyvault.app.ui.util.appViewModel
 @Composable
 fun AppIconTile(option: IconOption, size: Dp, modifier: Modifier = Modifier) {
     Box(
-        modifier.size(size).clip(RoundedCornerShape(size * 0.27f)).background(Color(option.background)),
+        modifier.size(size).clip(RoundedCornerShape(size * 0.27f))
+            .background(Brush.linearGradient(listOf(Color(option.background), Color(option.background2)))),
         contentAlignment = Alignment.Center
     ) {
         if (option.foreground != 0) {
-            Image(painterResource(option.foreground), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+            // launcher icons show only the middle two thirds of the 108dp canvas, so scale up to match what you will really see
+            Image(painterResource(option.foreground), null, Modifier.fillMaxSize().scale(1.5f), contentScale = ContentScale.Fit)
         } else {
             Icon(Icons.Filled.VisibilityOff, null, tint = Color.White, modifier = Modifier.size(size * 0.5f))
         }
@@ -78,7 +81,6 @@ fun IconPickerScreen(onBack: () -> Unit) {
     val vm = appViewModel<SettingsViewModel>()
     val ctx = LocalContext.current
     val current by vm.prefs.iconMode.collectAsStateWithLifecycle()
-    val calcLock by vm.prefs.disguise.collectAsStateWithLifecycle()
     var selected by remember { mutableIntStateOf(current) }
     var confirmHidden by remember { mutableStateOf(false) }
     val option = IconCatalog.byMode(selected)
@@ -161,18 +163,6 @@ fun IconPickerScreen(onBack: () -> Unit) {
                     }
                     repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                 }
-            }
-
-            Card(
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-            ) {
-                ListItem(
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    headlineContent = { Text("Calculator instead of PIN pad") },
-                    supportingContent = { Text("When locked, show a working scientific calculator. Type your PIN and press = to unlock.") },
-                    trailingContent = { Switch(checked = calcLock, onCheckedChange = { vm.prefs.setDisguise(it) }) }
-                )
             }
 
             Button(

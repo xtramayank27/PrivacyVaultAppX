@@ -208,28 +208,32 @@ class VaultRepository(
 
     private fun NoteEntity.toNote() = Note(
         id = id, title = crypto.decryptText(titleEnc), body = crypto.decryptText(bodyEnc),
-        color = color, createdAt = createdAt, updatedAt = updatedAt, pinned = pinned
+        color = color, createdAt = createdAt, updatedAt = updatedAt, pinned = pinned,
+        label = if (labelEnc.isEmpty()) "" else crypto.decryptText(labelEnc)
     )
 
     suspend fun getNote(id: Long): Note? = withContext(Dispatchers.IO) { noteDao.get(id)?.toNote() }
 
-    suspend fun saveNote(id: Long, space: Int, title: String, body: String, color: Int, pinned: Boolean) =
-        withContext(Dispatchers.IO) {
-            val now = System.currentTimeMillis()
-            val t = crypto.encryptText(title)
-            val b = crypto.encryptText(body)
-            if (id == 0L) {
-                noteDao.insert(
-                    NoteEntity(
-                        space = space, titleEnc = t, bodyEnc = b, color = color,
-                        createdAt = now, updatedAt = now, pinned = pinned
-                    )
+    /** Creates (id == 0) or updates a note and returns its id, so the editor can keep auto-saving the same note. */
+    suspend fun saveNote(
+        id: Long, space: Int, title: String, body: String, color: Int, pinned: Boolean, label: String
+    ): Long = withContext(Dispatchers.IO) {
+        val now = System.currentTimeMillis()
+        val t = crypto.encryptText(title)
+        val b = crypto.encryptText(body)
+        val l = if (label.isBlank()) "" else crypto.encryptText(label)
+        if (id == 0L) {
+            noteDao.insert(
+                NoteEntity(
+                    space = space, titleEnc = t, bodyEnc = b, color = color,
+                    createdAt = now, updatedAt = now, pinned = pinned, labelEnc = l
                 )
-            } else {
-                noteDao.update(id, t, b, color, pinned, now)
-            }
-            Unit
+            )
+        } else {
+            noteDao.update(id, t, b, color, pinned, l, now)
+            id
         }
+    }
 
     suspend fun trashNote(id: Long) = withContext(Dispatchers.IO) {
         noteDao.setDeleted(id, System.currentTimeMillis())

@@ -19,7 +19,8 @@ data class Note(
     val color: Int,
     val createdAt: Long,
     val updatedAt: Long,
-    val pinned: Boolean = false
+    val pinned: Boolean = false,
+    val label: String = ""
 )
 
 data class PrivateContact(
