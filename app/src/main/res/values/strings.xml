@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Lockr</string>
+    <string name="calculator_name">Calculator</string>
+    <string name="notes_name">Notes</string>
+    <string name="clock_name">Clock</string>
+    <string name="weather_name">Weather</string>
+    <string name="compass_name">Compass</string>
+    <string name="files_name">Files</string>
+</resources>
